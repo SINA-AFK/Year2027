@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سالِ رنگی ۲۰۲۷</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f2ff;--ink:#201c47;--card:#fff;--empty:#e8e6f7;--soft:#6b678f}
+@media (prefers-color-scheme:dark){:root{--bg:#121026;--ink:#f1efff;--card:#1d1a39;--empty:#2b2751;--soft:#aaa6d0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Vazirmatn,Tahoma,sans-serif;padding:24px 12px 40px}
+main{max-width:520px;margin:auto}
+h1{font-size:1.5rem;font-weight:900;margin:0}
+#year{display:flex;gap:8px;direction:ltr;justify-content:flex-end;margin:6px 0}
+#year b{flex:1;max-width:80px;aspect-ratio:4/5;display:grid;place-items:center;border-radius:20px;font-size:3rem;font-weight:900;color:#201c47;transform:rotate(-4deg)}
+#year b:nth-child(even){transform:rotate(4deg)}
+p{margin:8px 0 14px;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;background:var(--card);padding:10px 14px}
+button:focus-visible{outline:3px solid #7b6cff;outline-offset:2px}
+#todayBtn{width:100%;background:var(--ink);color:var(--bg);font-weight:700;padding:14px}
+#bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--empty);margin-top:16px}
+#legend,.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#legend span{display:flex;align-items:center;gap:6px;font-size:13px;background:var(--card);border-radius:99px;padding:3px 10px}
+#legend i{width:10px;height:10px;border-radius:50%}
+#grid{display:grid;grid-template-columns:20px repeat(12,1fr);gap:4px;text-align:center;font-size:11px;color:var(--soft);background:var(--card);border-radius:24px;padding:14px 10px}
+#grid button{padding:0;aspect-ratio:1;border-radius:7px;background:var(--empty);transition:transform .15s}
+#grid button:hover{transform:scale(1.25)}
+#grid .today{box-shadow:0 0 0 2px var(--ink)}
+#grid .pop{animation:pop .45s}
+@keyframes pop{50%{transform:scale(1.6) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+dialog{border:0;border-radius:28px 28px 0 0;background:var(--card);color:var(--ink);width:100%;max-width:520px;margin:auto auto 0;padding:22px 16px}
+dialog::backdrop{background:#120f2ecc;backdrop-filter:blur(4px)}
+#moods{flex-wrap:nowrap;gap:6px}
+#moods button{flex:1;color:#201c47;padding:10px 0;font-size:12px;font-weight:700}
+#moods small{display:block;font-size:1.8rem}
+#moods button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+dialog .row button{flex:1;background:var(--empty)}
+</style>
+</head>
+<body>
+<main>
+<h1>سالِ رنگیِ من</h1>
+<div id="year" aria-label="۲۰۲۷"></div>
+<p>هر روز رو با رنگِ حالت پر کن.</p>
+<button id="todayBtn">ثبت حالِ امروز</button>
+<div id="bar" aria-hidden="true"></div>
+<div id="legend"></div>
+<div id="grid"></div>
+<p id="stats"></p>
+<div class="row">
+  <button id="exp">دانلود پشتیبان</button>
+  <button id="imp">بازیابی پشتیبان</button>
+  <input type="file" id="file" accept=".json" hidden>
+</div>
+</main>
+
+<dialog id="dlg">
+  <strong id="title"></strong>
+  <div class="row" id="moods"></div>
+    <div class="row">
+    <button id="del">پاک کردن روز</button>
+    <button id="close">بستن</button>
+  </div>
+</dialog>
+
+<script>
+const MOODS=[["عالی","#ffcf3f"],["خوب","#7ed891"],["معمولی","#7cc7f2"],["بد","#b9a0ee"],["خیلی بد","#f28b82"]];
+const FACES=["😄","🙂","😐","🙁","😢"];
+const MONTHS=["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"];
+const KEY="year2027";
+const $=id=>document.getElementById(id);
+const fa=n=>n.toLocaleString("fa-IR",{useGrouping:false});
+const iso=(m,d)=>`2027-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+let data={},current,mood=null;
+try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+
+function store(){
+  try{localStorage.setItem(KEY,JSON.stringify(data))}
+  catch(e){alert("ذخیره نشد. مرورگر اجازه‌ی ذخیره‌سازی نمی‌ده.")}
+}
+function localToday(){
+  const t=new Date();
+  return t.getFullYear()===2027?iso(t.getMonth(),t.getDate()):null;
+}
+function render(){
+  const g=$("grid"),today=localToday();
+  g.innerHTML="<span></span>"+MONTHS.map((n,i)=>`<b title="${n}">${fa(i+1)}</b>`).join("");
+  for(let d=1;d<=31;d++){
+    g.insertAdjacentHTML("beforeend",`<span>${fa(d)}</span>`);
+    for(let m=0;m<12;m++){
+      if(d>new Date(2027,m+1,0).getDate()){g.insertAdjacentHTML("beforeend","<span></span>");continue}
+      const k=iso(m,d),v=data[k],b=document.createElement("button");
+      b.setAttribute("aria-label",`${fa(d)} ${MONTHS[m]}${v?" "+MOODS[v.mood][0]:""}`);
+      if(v){b.style.background=MOODS[v.mood][1]}
+      if(k===today)b.classList.add("today");
+      b.onclick=()=>open(k);b.dataset.k=k;
+      g.appendChild(b);
+    }
+  }
+  const all=Object.values(data);
+  $("bar").innerHTML=MOODS.map((m,i)=>`<i style="background:${m[1]};flex:${all.filter(v=>v.mood===i).length}"></i>`).join("");
+  $("stats").textContent=all.length
+    ?`${fa(all.length)} روز ثبت شده. `+MOODS.map((m,i)=>`${m[0]}: ${fa(all.filter(v=>v.mood===i).length)}`).join("، ")
+    :"هنوز روزی ثبت نشده. روی یه خونه بزن.";
+  $("todayBtn").hidden=!today;
+}
+function paint(){
+  [...$("moods").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===mood));
+}
+function open(k){
+  current=k;
+  const [,m,d]=k.split("-").map(Number);
+  $("title").textContent=`${fa(d)} ${MONTHS[m-1]} ۲۰۲۷`;
+  mood=data[k]?data[k].mood:null;
+  paint();$("dlg").showModal();
+}
+MOODS.forEach(([name,color],i)=>{
+  $("legend").insertAdjacentHTML("beforeend",`<span><i style="background:${color}"></i>${name}</span>`);
+  const b=document.createElement("button");
+  b.innerHTML=`<small>${FACES[i]}</small>${name}`;b.style.background=color;
+  b.onclick=()=>{data[current]={mood:i};store();render();$("dlg").close();
+    const c=$("grid").querySelector(`[data-k="${current}"]`);c.classList.add("pop")};
+  $("moods").appendChild(b);
+});
+$("del").onclick=()=>{delete data[current];store();render();$("dlg").close()};
+$("close").onclick=()=>$("dlg").close();
+$("todayBtn").onclick=()=>open(localToday());
+$("exp").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+  a.download="year2027-backup.json";a.click();
+};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  try{
+    const obj=JSON.parse(await e.target.files[0].text());
+    for(const [k,v] of Object.entries(obj))
+      if(/^2027-\d\d-\d\d$/.test(k)&&MOODS[v?.mood])data[k]={mood:v.mood};
+    store();render();
+  }catch(err){alert("این فایل پشتیبانِ معتبر نیست.")}
+  e.target.value="";
+};
+[..."۲۰۲۷"].forEach((c,i)=>$("year").insertAdjacentHTML("beforeend",`<b style="background:${MOODS[i][1]}">${c}</b>`));
+render();
+</script>
+</body>
+</html>
